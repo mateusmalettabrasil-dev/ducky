@@ -232,9 +232,8 @@ async function pedirSensor() {
     } catch { pediuSensor = false; }
   }
 }
-if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') {
-  window.addEventListener('deviceorientation', aoOrientar);
-}
+// escuta sempre: onde não precisa de permissão já funciona; onde precisa, os eventos só chegam depois do toque
+window.addEventListener('deviceorientation', aoOrientar);
 
 // inclinação no plano da tela, relativa ao "nível"
 function inclinacao(dt) {
@@ -257,14 +256,14 @@ function posDedo(e) {
   dedo.y = e.clientY - r.top;
 }
 cv.addEventListener('pointerdown', (e) => {
-  pedirSensor();
   dedo.ativo = true;
   posDedo(e);
   cv.setPointerCapture?.(e.pointerId);
 });
 cv.addEventListener('pointermove', (e) => { if (dedo.ativo) posDedo(e); });
 const soltar = () => { dedo.ativo = false; };
-cv.addEventListener('pointerup', soltar);
+// a permissão só vale quando o dedo solta (no toque, encostar não conta como gesto)
+cv.addEventListener('pointerup', () => { soltar(); pedirSensor(); });
 cv.addEventListener('pointercancel', soltar);
 
 btn.addEventListener('click', () => {
