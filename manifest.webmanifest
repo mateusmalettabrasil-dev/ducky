@@ -1,0 +1,18 @@
+{
+  "name": "Ducky — beber água",
+  "short_name": "Ducky",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f9be8",
+  "theme_color": "#2f9be8",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "assets/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icones/icone-192-mascara.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icones/icone-512-mascara.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

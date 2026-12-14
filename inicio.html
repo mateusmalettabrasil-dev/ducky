@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#eef7fc">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>Ducky</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/onboarding.css">
+  <link rel="stylesheet" href="css/inicio.css">
+</head>
+<body>
+  <!-- Tela inicial (vídeo 48–62 s e 75–112 s). Medidas em pt de iPhone (393 × 852). -->
+  <header class="topo-casa">
+    <button class="anel" id="anel" type="button" aria-label="Histórico">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="17" fill="none" stroke="#c9f1ef" stroke-width="3"/>
+        <circle id="anelArco" cx="20" cy="20" r="17" fill="none" stroke="#1fceca" stroke-width="3" stroke-linecap="round" stroke-dasharray="106.8" stroke-dashoffset="106.8" transform="rotate(-90 20 20)"/>
+        <circle cx="20" cy="20" r="12.5" fill="#1fceca"/>
+      </svg>
+      <span id="anelNum">0</span>
+    </button>
+    <button class="btn-ajustes" id="btnAjustes" type="button" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 8c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 12.5c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0M3 17c2-1.6 4-1.6 6 0s4 1.6 6 0 4-1.6 6 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <main class="rolagem" id="rolagem">
+    <section class="resumo" aria-live="polite">
+      <p class="total"><span id="totalNum">0</span><small id="totalUni">ml</small></p>
+      <p class="total-sub"><span id="totalSub">Hidratação · 0% da sua meta</span>
+        <svg viewBox="0 0 16 20" width="11" height="14" aria-hidden="true"><path d="M8 1C5.5 5 2 8.6 2 12.4A6 6 0 0 0 14 12.4C14 8.6 10.5 5 8 1Z" fill="#3fb7f0"/><path d="M5.2 12.6a2.8 2.8 0 0 0 2.6 2.9" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </p>
+    </section>
+
+    <!-- pato cinza que enche em camadas, uma cor por bebida -->
+    <!-- tocar no pato abre as skins (o acessório fica fora da máscara, por cima do pato) -->
+    <div class="pato-area">
+      <button class="pato-casa" id="patoCasa" type="button" aria-label="Ducky enchendo conforme você bebe. Toque pra trocar a skin">
+        <span class="silhueta-casa" id="sil">
+          <svg id="camadas" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </span>
+        <!-- meta batida: a silhueta vira o pato de verdade (pedido do Mateus) -->
+        <img class="pato-cor" id="patoCor" src="assets/pato/telas/neutro.png" alt="" draggable="false">
+        <svg class="acessorio" id="acessorio" viewBox="0 0 297 500" aria-hidden="true" hidden></svg>
+      </button>
+      <!-- copinho do excedente: enche com o que passou da meta -->
+      <div class="copinho" id="copinho" role="img" aria-label="" hidden>
+        <svg viewBox="0 0 40 52" aria-hidden="true">
+          <defs><clipPath id="formaCopinho"><path d="M4 3H36L32.5 46Q32 50 28 50H12Q8 50 7.5 46Z"/></clipPath></defs>
+          <g clip-path="url(#formaCopinho)">
+            <rect width="40" height="52" fill="#e6e8e5"/>
+            <g id="copinhoCamadas"></g>
+          </g>
+          <path d="M4 3H36L32.5 46Q32 50 28 50H12Q8 50 7.5 46Z" fill="none" stroke="#c9ced3" stroke-width="1.5"/>
+        </svg>
+        <span id="copinhoTxt"></span>
+      </div>
+    </div>
+
+    <div class="bebidas" id="bebidas" role="list" aria-label="Adicionar bebida"></div>
+
+    <button class="pill-desafios" id="pillDesafios" type="button">
+      <svg viewBox="0 0 256 256" width="17" height="17" aria-hidden="true"><path fill="#e0a21b" d="M232 64h-24V48a8 8 0 0 0-8-8H56a8 8 0 0 0-8 8v16H24A16 16 0 0 0 8 80v16a40 40 0 0 0 40 40h3.65A80.13 80.13 0 0 0 120 191.61V216H96a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16h-24v-24.42c31.94-3.23 58.44-25.64 68.08-55.58H208a40 40 0 0 0 40-40V80a16 16 0 0 0-16-16M48 120a24 24 0 0 1-24-24V80h24v32q0 4 .39 8Zm184-24a24 24 0 0 1-24 24h-.5a81 81 0 0 0 .5-8.9V80h24Z"/></svg>
+      <span id="pillTexto">Desafios de água</span>
+      <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <p class="habitos" id="habitos">Crie hábitos saudáveis 0/3</p>
+
+    <div class="desafios" id="desafios"></div>
+  </main>
+
+  <div class="aviso" id="aviso" role="status" hidden><span id="avisoTxt"></span><button type="button" id="avisoAcao" hidden></button></div>
+
+  <!-- comemoração ao bater a meta: pato de óculos (pose 08) -->
+  <div class="festa" id="festa" role="dialog" aria-modal="true" aria-labelledby="festaTitulo" hidden>
+    <div class="festa-gotas" id="festaGotas" aria-hidden="true"></div>
+    <img class="festa-pato" id="festaPato" src="assets/pato/telas/oculos.png" alt="" draggable="false">
+    <h2 id="festaTitulo">Meta batida!</h2>
+    <p id="festaTexto"></p>
+    <div class="festa-skin" id="festaSkin" hidden></div>
+    <button class="btn-teal" type="button" id="festaOk">Valeu!</button>
+  </div>
+
+  <!-- tela do copo: quantidade da bebida escolhida (mesma do primeiro gole) -->
+  <section class="tela tela-copo" id="tCopo" aria-label="Quantidade" hidden>
+    <button class="fechar" type="button" id="fecharCopo" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="copo" id="copo">
+      <svg viewBox="0 0 169 269" preserveAspectRatio="none" aria-hidden="true">
+        <defs><clipPath id="formaCopo"><path d="M0 0 H169 L147.5 252 Q146 269 130 269 H39 Q23 269 21.5 252 Z"/></clipPath></defs>
+        <g clip-path="url(#formaCopo)">
+          <rect width="169" height="269" fill="#e6e8e5"/>
+          <g id="aguaCopo">
+            <path id="ondaFaixa" fill="#50dbda"/>
+            <path id="ondaAgua" fill="#1fceca"/>
+            <circle class="bolha" cx="50" cy="230" r="4.5" fill="#ffffff" fill-opacity="0.45"/>
+            <circle class="bolha" cx="95" cy="210" r="5.5" fill="#ffffff" fill-opacity="0.45"/>
+            <circle class="bolha" cx="128" cy="180" r="3.5" fill="#ffffff" fill-opacity="0.45"/>
+          </g>
+        </g>
+      </svg>
+      <div class="alca" id="alca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 10l5-5 5 5M7 14l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="copo-info">
+      <p class="valor" aria-live="polite"><span id="valorNum">250</span><small id="valorUni">ml</small></p>
+      <p class="rotulo" id="rotuloCopo">Água pura</p>
+      <div class="atalhos" id="atalhos">
+        <button type="button" data-ml="100">100ml</button>
+        <button type="button" data-ml="150">150ml</button>
+        <button type="button" data-ml="250" class="marcado">250ml</button>
+        <button type="button" data-ml="350">350ml</button>
+        <button type="button" data-ml="500">500ml</button>
+      </div>
+    </div>
+    <div class="rodape">
+      <button class="btn-teal" type="button" id="adicionar">Adicionar</button>
+    </div>
+  </section>
+
+  <!-- ajustes (vídeo 87–97 s) -->
+  <div class="escurece" id="escurece" hidden></div>
+  <div class="folha-unidade folha-ajustes" id="folhaAjustes" role="dialog" aria-modal="true" aria-labelledby="tituloAjustes" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <button class="fechar fechar-folha" type="button" id="fecharAjustes" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <h2 id="tituloAjustes">Ajustes</h2>
+    <a class="cartao-meta" href="onboarding.html#t3">
+      <!-- mesmo pato em camadas da tela da meta: atravessa o cartão nadando (vídeo 89–91 s) -->
+      <div class="cartao-pato" id="cartaoPato" aria-hidden="true">
+        <div class="nado-ritmo">
+          <img class="nado-pe pe1" src="assets/pato/telas/nado-pe1.png" alt="" draggable="false">
+          <img class="nado-pe pe2" src="assets/pato/telas/nado-pe2.png" alt="" draggable="false">
+          <img class="nado-corpo" src="assets/pato/telas/nado-corpo.png" alt="" draggable="false">
+        </div>
+      </div>
+      <b id="ajMeta">2.000 ml</b>
+      <span id="ajMetaSub">Meta comum · mude peso, atividade ou clima ›</span>
+    </a>
+    <div class="linha">
+      <span>Unidade</span>
+      <div class="segmento" role="radiogroup" aria-label="Unidade">
+        <button type="button" role="radio" data-u="ml">ml</button>
+        <button type="button" role="radio" data-u="oz">oz</button>
+      </div>
+    </div>
+    <div class="linha">
+      <span id="rotLembretes">Lembretes inteligentes</span>
+      <button class="chave" id="chaveLembretes" type="button" role="switch" aria-labelledby="rotLembretes"><i></i></button>
+    </div>
+    <button class="linha linha-botao" type="button" id="ajSkins"><span>Skins do Ducky</span><i aria-hidden="true">›</i></button>
+    <button class="linha linha-botao" type="button" id="ajHistorico"><span>Histórico</span><i aria-hidden="true">›</i></button>
+    <button class="linha linha-botao" type="button" id="ajBebidas"><span>Adicionar ou editar bebidas</span><i aria-hidden="true">›</i></button>
+    <button class="linha linha-botao" type="button" id="ajLimpar"><span>Limpar as bebidas de hoje</span><i aria-hidden="true">›</i></button>
+    <a class="linha linha-botao" href="onboarding.html"><span>Refazer o onboarding</span><i aria-hidden="true">›</i></a>
+  </div>
+
+
+  <!-- editor de bebidas (vídeo 95–103 s): abre por cima dos ajustes ou direto do "+" da fileira -->
+  <div class="folha-unidade folha-lista" id="folhaBebidas" role="dialog" aria-modal="true" aria-labelledby="tituloBebidas" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <button class="fechar fechar-folha" type="button" id="fecharBebidas" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <h2 id="tituloBebidas">Bebidas</h2>
+    <div class="filtros" id="filtros" role="tablist" aria-label="Filtrar por tipo"></div>
+    <ul class="lista-bebidas" id="listaBebidas"></ul>
+    <p class="nota-lista">O % de hidratação é quanto de cada bebida conta pra sua meta.</p>
+  </div>
+
+  <!-- desafio: detalhes, progresso e começar/desistir -->
+  <div class="folha-unidade folha-desafio" id="folhaDesafio" role="dialog" aria-modal="true" aria-labelledby="desTitulo" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <button class="fechar fechar-folha" type="button" id="fecharDesafio" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="des-topo" id="desTopo">
+      <small id="desDias"></small>
+      <b id="desTitulo"></b>
+      <img id="desPato" src="assets/pato/telas/meio.png" alt="" draggable="false">
+    </div>
+    <p class="des-desc" id="desDesc"></p>
+    <p class="des-regra"><b>Como conta:</b> <span id="desRegra"></span></p>
+    <div class="des-premio" id="desPremio" hidden></div>
+    <div class="des-bolinhas" id="desBolinhas" aria-hidden="true"></div>
+    <p class="des-status" id="desStatus" aria-live="polite"></p>
+    <button class="btn-teal" type="button" id="desAcao">Começar desafio</button>
+    <button class="des-desistir" type="button" id="desDesistir" hidden>Desistir do desafio</button>
+  </div>
+
+
+  <!-- histórico: semana (barras) e mês (calendário); tocar num dia mostra o que bebeu -->
+  <div class="folha-unidade folha-lista folha-hist" id="folhaHistorico" role="dialog" aria-modal="true" aria-labelledby="tituloHist" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <button class="fechar fechar-folha" type="button" id="fecharHist" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <h2 id="tituloHist">Histórico</h2>
+    <div class="segmento seg-hist" role="tablist" aria-label="Período">
+      <i class="seg-indicador" aria-hidden="true"></i>
+      <button type="button" role="tab" data-p="semana">Semana</button>
+      <button type="button" role="tab" data-p="mes">Mês</button>
+    </div>
+    <div class="hist-numeros" id="histNumeros"></div>
+    <div class="hist-corpo" id="histCorpo">
+    <div class="hist-nav">
+      <button type="button" id="histAntes" aria-label="Período anterior">‹</button>
+      <b id="histPeriodo"></b>
+      <button type="button" id="histDepois" aria-label="Próximo período">›</button>
+    </div>
+    <div class="hist-grafico" id="histGrafico"></div>
+    </div>
+    <div class="hist-dia" id="histDia"></div>
+  </div>
+
+  <!-- skins: só mudam o pato que enche -->
+  <div class="folha-unidade folha-lista" id="folhaSkins" role="dialog" aria-modal="true" aria-labelledby="tituloSkins" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <button class="fechar fechar-folha" type="button" id="fecharSkins" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <h2 id="tituloSkins">Skins do Ducky</h2>
+    <p class="nota-lista nota-topo" id="skinsResumo"></p>
+    <div class="grade-skins" id="gradeSkins" role="radiogroup" aria-label="Skins"></div>
+  </div>
+
+  <script type="module" src="js/inicio.js"></script>
+</body>
+</html>

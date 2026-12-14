@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#eef7fc">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" src="js/pwa.js"></script>
+  <title>Ducky</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body>
+  <!-- Onboarding: as 3 telas do walkthrough (Track your intake → Smart Reminders → Your goal).
+       Medidas tiradas do vídeo em pt de iPhone (tela 393 × 852). "Add your first sip" e a tela de
+       quantidade entram depois, junto com a tela inicial. -->
+
+  <!-- 1. Acompanhe o que você bebe -->
+  <section class="tela tela-acompanhe ativa" id="t1" aria-label="Acompanhe o que você bebe">
+    <h1 class="titulo">Acompanhe o que você bebe</h1>
+    <div class="mascote-acompanhe">
+      <img src="assets/pato/telas/bebendo.png" alt="Ducky bebendo água de canudinho" draggable="false">
+    </div>
+    <p class="nome-mascote">Ducky</p>
+    <div class="rodape rodape-acompanhe">
+      <span class="idioma" aria-label="Idioma: português"><svg width="18" height="13" viewBox="0 0 18 13" aria-hidden="true"><rect width="18" height="13" rx="2" fill="#1e9e4a"/><path d="M9 1.6 16 6.5 9 11.4 2 6.5Z" fill="#f7d417"/><circle cx="9" cy="6.5" r="2.8" fill="#1f4aa8"/></svg> PT</span>
+      <button class="btn-escuro" type="button" data-ir="t1b">Começar</button>
+    </div>
+  </section>
+
+  <!-- 1b. Adicione seu primeiro gole (vídeo 16,6–21,5 s) -->
+  <section class="tela tela-gole" id="t1b" aria-label="Adicione seu primeiro gole" hidden>
+    <button class="pular" type="button" data-ir="t2">Pular</button>
+    <h1 class="titulo titulo-lembretes">Adicione seu primeiro gole</h1>
+    <div class="silhueta" id="silhueta" aria-hidden="true"><div class="silhueta-agua" id="silhuetaAgua"></div></div>
+    <button class="btn-copo" id="btnCopo" type="button" aria-label="Escolher quantidade de água">
+      <svg viewBox="0 0 40 52" width="30" height="39" aria-hidden="true"><path d="M3 4 H37 L33 46 Q32.6 50 28.6 50 H11.4 Q7.4 50 7 46 Z" fill="#e6e8e5"/><path d="M5.4 22 Q12 19 20 22 T34.6 22 L33 46 Q32.6 50 28.6 50 H11.4 Q7.4 50 7 46 Z" fill="#1fceca"/></svg>
+    </button>
+  </section>
+
+  <!-- folha: escolha da unidade (decisão do Mateus: ml ou oz + Continuar) -->
+  <div class="escurece" id="escurece" hidden></div>
+  <div class="folha-unidade" id="folhaUnidade" role="dialog" aria-modal="true" aria-labelledby="tituloUnidade" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <h2 id="tituloUnidade">Escolha sua unidade</h2>
+    <div class="opcoes-unidade" role="radiogroup" aria-label="Unidade">
+      <button type="button" role="radio" aria-checked="true" data-unidade="ml" class="opcao-unidade marcada"><b>ml</b><span>Mililitros</span></button>
+      <button type="button" role="radio" aria-checked="false" data-unidade="oz" class="opcao-unidade"><b>oz</b><span>Onças</span></button>
+    </div>
+    <button class="btn-teal" type="button" id="unidadeOk">Continuar</button>
+  </div>
+
+  <!-- folha dos campos da meta (conteúdo montado pelo JS conforme o campo tocado) -->
+  <div class="folha-unidade folha-meta" id="folhaMeta" role="dialog" aria-modal="true" aria-labelledby="tituloMeta" hidden>
+    <span class="puxador" aria-hidden="true"></span>
+    <h2 id="tituloMeta"></h2>
+    <div id="folhaMetaCorpo"></div>
+    <button class="btn-teal" type="button" id="metaOk">Salvar</button>
+  </div>
+
+  <!-- tela do copo: escolher a quantidade -->
+  <section class="tela tela-copo" id="tCopo" aria-label="Quantidade de água" hidden>
+    <button class="fechar" type="button" id="fecharCopo" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    </button>
+    <div class="copo" id="copo">
+      <svg viewBox="0 0 169 269" preserveAspectRatio="none" aria-hidden="true">
+        <defs><clipPath id="formaCopo"><path d="M0 0 H169 L147.5 252 Q146 269 130 269 H39 Q23 269 21.5 252 Z"/></clipPath></defs>
+        <g clip-path="url(#formaCopo)">
+          <rect width="169" height="269" fill="#e6e8e5"/>
+          <g id="aguaCopo">
+            <path id="ondaFaixa" fill="#50dbda"/>
+            <path id="ondaAgua" fill="#1fceca"/>
+            <circle class="bolha" cx="50" cy="230" r="4.5" fill="#7fe6e2"/>
+            <circle class="bolha" cx="95" cy="210" r="5.5" fill="#7fe6e2"/>
+            <circle class="bolha" cx="128" cy="180" r="3.5" fill="#7fe6e2"/>
+          </g>
+        </g>
+      </svg>
+      <div class="alca" id="alca" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 10l5-5 5 5M7 14l5 5 5-5" fill="none" stroke="#178f8b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="copo-info">
+      <p class="valor" aria-live="polite"><span id="valorNum">250</span><small id="valorUni">ml</small></p>
+      <p class="rotulo">Água pura</p>
+      <div class="atalhos" id="atalhos">
+        <button type="button" data-ml="150">150ml</button>
+        <button type="button" data-ml="250" class="marcado">250ml</button>
+        <button type="button" data-ml="350">350ml</button>
+      </div>
+    </div>
+    <div class="rodape">
+      <button class="btn-teal" type="button" id="adicionar">Adicionar</button>
+    </div>
+  </section>
+
+  <!-- 2. Lembretes inteligentes -->
+  <section class="tela tela-lembretes" id="t2" aria-label="Lembretes inteligentes" hidden>
+    <button class="pular" type="button" data-ir="t3">Pular</button>
+    <h1 class="titulo titulo-lembretes">Lembretes inteligentes</h1>
+    <p class="subtitulo">Avisos gentis quando você esquecer da água</p>
+    <div class="cartao-cena">
+      <div class="ceu"></div>
+      <svg class="cidade" viewBox="0 0 300 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g fill="#9fdfea">
+          <rect x="0" y="70" width="26" height="50" rx="3"/><rect x="30" y="52" width="22" height="68" rx="3"/>
+          <rect x="56" y="78" width="30" height="42" rx="3"/><rect x="34" y="20" width="5" height="34"/>
+          <ellipse cx="36.5" cy="30" rx="8" ry="4"/><rect x="92" y="60" width="20" height="60" rx="3"/>
+          <rect x="116" y="84" width="34" height="36" rx="3"/><rect x="190" y="66" width="24" height="54" rx="3"/>
+          <rect x="218" y="48" width="20" height="72" rx="3"/><rect x="242" y="74" width="30" height="46" rx="3"/>
+          <rect x="276" y="58" width="24" height="62" rx="3"/>
+        </g>
+      </svg>
+      <div class="raios" aria-hidden="true"><span></span><span></span></div>
+      <div class="cena-pulo">
+        <div class="pato-pulo" id="patoPulo" role="img" aria-label="Ducky pulando de alegria">
+          <img class="pose-fechado" src="assets/pato/telas/neutro.png" alt="" draggable="false">
+          <div class="pose-aberto"><img src="assets/pato/telas/pulando.png" alt="" draggable="false"></div>
+        </div>
+        <div class="folhas" id="folhas" aria-hidden="true"></div>
+      </div>
+      <svg class="mato" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#e8e46a" d="M0 40 C 18 18, 42 20, 56 34 C 70 14, 104 16, 112 36 C 132 22, 160 26, 166 40 C 186 16, 222 18, 230 36 C 246 20, 280 22, 300 36 V90 H0Z"/>
+        <path fill="#7fd65a" d="M0 52 C 22 30, 52 32, 64 48 C 84 30, 116 32, 126 50 C 146 34, 176 36, 186 52 C 206 30, 240 32, 250 50 C 266 36, 290 38, 300 48 V90 H0Z"/>
+        <path fill="#2fc76b" d="M0 66 C 26 48, 58 50, 74 64 C 96 48, 130 50, 144 66 C 168 50, 200 52, 214 66 C 236 50, 272 52, 300 64 V90 H0Z"/>
+        <ellipse cx="52" cy="78" rx="9" ry="4" fill="#25b35e"/><ellipse cx="190" cy="80" rx="11" ry="4" fill="#25b35e"/>
+      </svg>
+      <div class="notificacoes" id="notificacoes" aria-live="polite"></div>
+    </div>
+    <div class="rodape">
+      <button class="btn-escuro btn-largo" type="button" data-ir="t3">Continuar</button>
+    </div>
+  </section>
+
+  <!-- 3. Sua meta -->
+  <section class="tela tela-meta" id="t3" aria-label="Sua meta de água" hidden>
+    <div class="cubos" id="cubos" aria-hidden="true"></div>
+    <div class="rastro" id="rastro" aria-hidden="true"></div>
+    <!-- pato em camadas (patas separadas da pose 05) pra bater as patas como a capivara do vídeo -->
+    <div class="pato-nadando" id="patoNada" aria-hidden="true">
+      <div class="nado-ritmo">
+        <img class="nado-pe pe1" id="pe1" src="assets/pato/telas/nado-pe1.png" alt="" draggable="false">
+        <img class="nado-pe pe2" id="pe2" src="assets/pato/telas/nado-pe2.png" alt="" draggable="false">
+        <img class="nado-corpo" src="assets/pato/telas/nado-corpo.png" alt="" draggable="false">
+      </div>
+    </div>
+    <button class="pular pular-claro" type="button" data-ir="fim">Pular</button>
+    <div class="meta-topo">
+      <p class="meta-comum"><span id="metaRotulo">Meta comum</span>
+        <svg viewBox="0 0 256 256" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M108 84a16 16 0 1 1 16 16a16 16 0 0 1-16-16m128 44A108 108 0 1 1 128 20a108.12 108.12 0 0 1 108 108m-24 0a84 84 0 1 0-84 84a84.09 84.09 0 0 0 84-84m-72 36.68V132a20 20 0 0 0-20-20a12 12 0 0 0-4 23.32V168a20 20 0 0 0 20 20a12 12 0 0 0 4-23.32"/></svg>
+      </p>
+      <p class="meta-valor" id="metaValor" aria-live="polite">2.000 ml</p>
+      <p class="meta-calcule">Calcule sua meta</p>
+    </div>
+    <div class="campos">
+      <button class="campo balanca" type="button" data-campo="sexo" style="--atraso: 0s"><span class="campo-txt">Sexo</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M178.39 158c-11 19.06-29.39 30-50.39 30s-39.36-10.93-50.39-30a12 12 0 0 1 20.78-12c3.89 6.73 12.91 18 29.61 18s25.72-11.28 29.61-18a12 12 0 1 1 20.78 12M236 128A108 108 0 1 1 128 20a108.12 108.12 0 0 1 108 108m-24 0a84 84 0 1 0-84 84a84.090 84.09 0 0 0 84-84m-120-4a16 16 0 1 0-16-16a16 16 0 0 0 16 16m72-32a16 16 0 1 0 16 16a16 16 0 0 0-16-16"/></svg>
+      </button>
+      <div class="campos-dupla">
+      <button class="campo balanca" type="button" data-campo="peso" style="--atraso: 0.3s"><span class="campo-txt">Peso</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="m243.14 131.54l-32-80a12 12 0 0 0-13.730-7.25L140 57V40a12 12 0 0 0-24 0v22.370L53.4 76.290a12 12 0 0 0-8.54 7.25l-32 79.92A12 12 0 0 0 12 168c0 12.13 6.2 22.43 17.45 29A55 55 0 0 0 56 204a55 55 0 0 0 26.55-7C93.8 190.43 100 180.13 100 168a12 12 0 0 0-.86-4.46L72.38 96.65L116 87v117h-12a12 12 0 0 0 0 24h48a12 12 0 0 0 0-24h-12V81.63l40.42-9l-23.56 58.9A12 12 0 0 0 156 136c0 12.13 6.2 22.43 17.45 29a53.78 53.78 0 0 0 53.1 0c11.25-6.57 17.450-16.87 17.45-29a12 12 0 0 0-.86-4.46M56 180c-3.71 0-18-1.870-19.81-10.18L56 120.31l19.81 49.51C74 178.13 59.71 180 56 180m144-32c-3.71 0-18-1.87-19.81-10.18L200 88.31l19.81 49.51C218 146.13 203.71 148 200 148"/></svg>
+      </button>
+      <button class="campo balanca" type="button" data-campo="idade" style="--atraso: 0.45s"><span class="campo-txt">Idade</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M236 112a28 28 0 0 0-28-28h-68v-2.06A36.07 36.07 0 0 0 164 48c0-31.06-29.38-46.11-30.63-46.73a12 12 0 0 0-10.74 0C121.38 1.89 92 16.94 92 48a36.07 36.07 0 0 0 24 33.94V84H48a28 28 0 0 0-28 28v23.33a44.7 44.7 0 0 0 8 25.49V200a28 28 0 0 0 28 28h144a28 28 0 0 0 28-28v-39.18a44.7 44.7 0 0 0 8-25.49ZM124 29.930a43 43 0 0 1 4-3.57a41 41 0 0 1 4 3.57c5.33 5.52 8 11.6 8 18.07a12 12 0 0 1-24 0c0-6.47 2.71-12.55 8-18.07M44 112a4 4 0 0 1 4-4h160a4 4 0 0 1 4 4v23.33c0 11.1-8.72 20.37-19.43 20.66A20 20 0 0 1 172 136a12 12 0 0 0-24 0a20 20 0 0 1-40 0a12 12 0 0 0-24 0a20 20 0 0 1-20.57 20C52.72 155.7 44 146.43 44 135.33Zm156 92H56a4 4 0 0 1-4-4v-21.71A42.7 42.7 0 0 0 62.77 180a43.68 43.68 0 0 0 31.91-12.44c.46-.44.9-.9 1.33-1.35a44 44 0 0 0 64 0c.43.45.87.91 1.33 1.35A43.66 43.66 0 0 0 192 180h1.25a42.7 42.7 0 0 0 10.75-1.710V200a4 4 0 0 1-4 4"/></svg>
+      </button>
+      </div>
+      <button class="campo campo-ativo" type="button" data-campo="atividade"><span class="campo-txt">Atividade média</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M152 92a36 36 0 1 0-36-36a36 36 0 0 0 36 36m0-48a12 12 0 1 1-12 12a12 12 0 0 1 12-12m76 93.4a12 12 0 0 1-7 10.910a66 66 0 0 1-21.47 3.78c-14 0-34.25-3.82-59.77-19a177 177 0 0 1-10.27 21C153.12 162.83 188 183.8 188 232a12 12 0 0 1-24 0c0-18.69-6.95-33.06-21.26-43.94c-9.16-7-19.55-11-27.43-13.34c-.81 1-1.64 2-2.5 2.95c-20 22.87-44.82 34.76-72.25 34.76a97 97 0 0 1-9.75-.49a12 12 0 1 1 2.39-23.88c52.3 5.22 77.48-45.92 85.79-67.75c-34.19-17.85-55.25-1.53-55.48-1.31a12 12 0 0 1-15-18.72C50.08 99 88 69.44 142.75 106.62c43.1 29.31 68.1 19.92 68.5 19.76a12 12 0 0 1 16.75 11Z"/></svg>
+      </button>
+      <button class="campo" type="button" data-campo="temperatura"><span class="campo-txt">Temperatura</span>
+        <svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M180 150.69V56a52 52 0 0 0-104 0v94.69a64 64 0 1 0 104 0M128 228a40 40 0 0 1-30.910-65.39a12 12 0 0 0 2.91-7.83V56a28 28 0 0 1 56 0v98.77a12 12 0 0 0 2.77 7.68A40 40 0 0 1 128 228m24-40a24 24 0 1 1-36-20.78V92a12 12 0 0 1 24 0v75.22A24 24 0 0 1 152 188"/></svg>
+      </button>
+    </div>
+    <button class="meta-personalizada" type="button" data-campo="meta">Meta personalizada</button>
+    <div class="rodape">
+      <button class="btn-claro" type="button" data-ir="fim">Continuar</button>
+    </div>
+  </section>
+
+  <!-- onda que sobe na troca para a meta (como no vídeo) -->
+  <div class="onda-transicao" id="onda" aria-hidden="true">
+    <svg viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 20 C 33 0, 67 0, 100 20 S 167 40, 200 20 S 267 0, 300 20 S 367 40, 400 20 V40 H0Z" fill="#1fceca"/></svg>
+  </div>
+
+  <script type="module" src="js/onboarding.js"></script>
+</body>
+</html>
