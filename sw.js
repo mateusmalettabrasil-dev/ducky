@@ -1,7 +1,7 @@
 // Service worker do Ducky: guarda o app pra abrir sem internet e mostra os lembretes (push).
 // O push chega SEM conteúdo (o n8n só assina o pedido com VAPID); o texto sai daqui, do estado do dia que o
 // app deixou no cache ('patinho-estado' → estado.json).
-const VERSAO = 'patinho-v14';
+const VERSAO = 'patinho-v15';
 const ARQUIVOS = [
   './', 'index.html', 'onboarding.html', 'inicio.html', 'manifest.webmanifest',
   'css/app.css', 'css/onboarding.css', 'css/inicio.css',

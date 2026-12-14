@@ -1,17 +1,15 @@
 // Tela da piscina — pato de óculos na boia, visto de cima.
 // Referência: walkthrough do vídeo (Brownie / capivara na boia) e o resumo em
 // referencias/referencia-video.md. Regras de cena, ação e água seguem aquele prompt,
-// trocando Expo/Reanimated por canvas 2D + DeviceOrientation do navegador.
+// trocando Expo/Reanimated por canvas 2D. O pato passeia sozinho e segue o dedo (sem sensor de inclinação).
 
 const CFG = {
   nome: 'Ducky',            // PROVISÓRIO: nome do app pintado no fundo
   // valores medidos no walkthrough (capivara: 30–110 px/s, máx ~130 px/s numa tela de ~378 px)
   tile: 45,                   // lado do azulejo (px CSS)
-  aceleracao: 500,            // px/s² por unidade de inclinação (seno do ângulo)
+  passeioForca: 60,           // px/s² do nado sozinho (com o arrasto, dá ~50 px/s)
   arrasto: 1.2,               // arrasto da água (1/s): acelera e freia suave
   velMax: 150,                // teto suave de velocidade (px/s)
-  zonaMorta: Math.sin(3 * Math.PI / 180), // ignora tremida de ~3°
-  nivelSegue: 10,             // s para o "nível" acompanhar a mão
   quique: 0.45,               // restituição na parede
   amassoMax: 0.05,            // amassa até ~5% na batida forte
   inclinacaoMax: 30 * Math.PI / 180,
@@ -55,31 +53,14 @@ let distOnda = 0;
 const ondas = [];
 let posicionado = false;
 
-// sensor
-let g = null;   // gravidade atual no referencial do aparelho
-let g0 = null;  // "nível" (como a mão segurava ao abrir), segue devagar
-let sensorAtivo = false;
+// passeio: para onde o pato está indo e quando escolhe outro rumo
+const rumo = { x: 0, y: 0, resta: 0 };
 
 // dedo
 const dedo = { ativo: false, x: 0, y: 0 };
 
 // ---------- util ----------
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const norm = (a) => { const m = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / m, a[1] / m, a[2] / m]; };
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-
-// gira o vetor v pela rotação que leva o unitário a até o unitário b (Rodrigues)
-function giraDeAte(a, b, vv) {
-  const eixo = cross(a, b);
-  const s = Math.hypot(eixo[0], eixo[1], eixo[2]);
-  const c = dot(a, b);
-  if (s < 1e-6) return c > 0 ? vv.slice() : [vv[0], -vv[1], -vv[2]];
-  const k = [eixo[0] / s, eixo[1] / s, eixo[2] / s];
-  const kv = cross(k, vv);
-  const kd = dot(k, vv) * (1 - c);
-  return [vv[0] * c + kv[0] * s + k[0] * kd, vv[1] * c + kv[1] * s + k[1] * kd, vv[2] * c + kv[2] * s + k[2] * kd];
-}
 
 // ---------- luz na água (cáusticas) ----------
 // Formato copiado do walkthrough (luz isolada dos quadros 186 s e 200 s): o desenho se repete a cada
@@ -195,7 +176,7 @@ function prepararSombra() {
 }
 
 function prepararNome() {
-  const px = Math.round(W * 0.2);
+  const px = Math.round(Math.min(W * 0.32, H * 0.2));
   const c = document.createElement('canvas');
   c.width = Math.round(W * DPR);
   c.height = Math.round(px * 1.5 * DPR);
@@ -209,44 +190,23 @@ function prepararNome() {
   nomeTela = { canvas: c, h: px * 1.5 };
 }
 
-// ---------- sensor ----------
-function aoOrientar(e) {
-  if (e.beta == null || e.gamma == null) return;
-  const b = e.beta * Math.PI / 180;
-  const gm = e.gamma * Math.PI / 180;
-  // gravidade no referencial do aparelho (x direita, y para o topo, z para fora da tela)
-  g = [Math.sin(gm) * Math.cos(b), -Math.sin(b), -Math.cos(gm) * Math.cos(b)];
-  if (!g0) g0 = g.slice();
-  sensorAtivo = true;
-}
-
-let pediuSensor = false;
-async function pedirSensor() {
-  if (pediuSensor) return;
-  pediuSensor = true;
-  const DOE = window.DeviceOrientationEvent;
-  if (DOE && typeof DOE.requestPermission === 'function') {
-    try {
-      const r = await DOE.requestPermission();   // iPhone: exige toque do usuário + HTTPS
-      if (r === 'granted') window.addEventListener('deviceorientation', aoOrientar);
-    } catch { pediuSensor = false; }
+// ---------- passeio sozinho ----------
+function novoRumo() {
+  const sorteia = (a, b) => a + Math.random() * Math.max(0, b - a);
+  // tenta alguns pontos e fica com o primeiro que dê um trajeto que valha a pena
+  for (let i = 0; i < 6; i++) {
+    rumo.x = sorteia(limites.minX, limites.maxX);
+    rumo.y = sorteia(limites.minY, limites.maxY);
+    if (Math.hypot(rumo.x - p.x, rumo.y - p.y) > raio) break;
   }
+  rumo.resta = sorteia(3, 6);
 }
-// escuta sempre: onde não precisa de permissão já funciona; onde precisa, os eventos só chegam depois do toque
-window.addEventListener('deviceorientation', aoOrientar);
-
-// inclinação no plano da tela, relativa ao "nível"
-function inclinacao(dt) {
-  if (!g || !g0) return { x: 0, y: 0 };
-  const k = 1 - Math.exp(-dt / CFG.nivelSegue);
-  g0 = norm([g0[0] + (g[0] - g0[0]) * k, g0[1] + (g[1] - g0[1]) * k, g0[2] + (g[2] - g0[2]) * k]);
-  const gl = giraDeAte(g0, [0, 0, -1], g);   // como se o nível fosse a mesa
-  const tx = gl[0], ty = -gl[1];              // tela: y para baixo
-  const m = Math.hypot(tx, ty);
-  if (m <= CFG.zonaMorta) return { x: 0, y: 0 };
-  let ef = m - CFG.zonaMorta;
-  ef *= clamp(ef / CFG.zonaMorta, 0, 1) * 0.5 + 0.5; // entra suave depois da zona morta
-  return { x: (tx / m) * ef, y: (ty / m) * ef };
+function passeio(dt) {
+  rumo.resta -= dt;
+  let dx = rumo.x - p.x, dy = rumo.y - p.y;
+  if (rumo.resta <= 0 || Math.hypot(dx, dy) < 30) { novoRumo(); dx = rumo.x - p.x; dy = rumo.y - p.y; }
+  const m = Math.hypot(dx, dy) || 1;
+  return { x: (dx / m) * CFG.passeioForca, y: (dy / m) * CFG.passeioForca };
 }
 
 // ---------- dedo ----------
@@ -262,12 +222,10 @@ cv.addEventListener('pointerdown', (e) => {
 });
 cv.addEventListener('pointermove', (e) => { if (dedo.ativo) posDedo(e); });
 const soltar = () => { dedo.ativo = false; };
-// a permissão só vale quando o dedo solta (no toque, encostar não conta como gesto)
-cv.addEventListener('pointerup', () => { soltar(); pedirSensor(); });
+cv.addEventListener('pointerup', soltar);
 cv.addEventListener('pointercancel', soltar);
 
 btn.addEventListener('click', () => {
-  pedirSensor();
   respingo(1);
   // deixa o respingo aparecer e segue para o onboarding
   // quem já fez o onboarding vai direto pra tela inicial
@@ -285,9 +243,10 @@ function batida(eixo, impacto) {
 }
 
 function passo(dt, t) {
-  const inc = inclinacao(dt);
-  let ax = inc.x * CFG.aceleracao;
-  let ay = inc.y * CFG.aceleracao;
+  // com o dedo na tela ele só segue o dedo; solto, passeia sozinho
+  const ida = dedo.ativo ? { x: 0, y: 0 } : passeio(dt);
+  let ax = ida.x;
+  let ay = ida.y;
 
   if (dedo.ativo) {
     // mola até o dedo com amortecimento extra: deriva até lá sem ficar oscilando
@@ -566,17 +525,10 @@ iniciar();
 window.__piscina = {
   get estado() {
     return {
-      p: { ...p }, v: { ...v }, ang, ondas: ondas.length, sensorAtivo,
+      p: { ...p }, v: { ...v }, ang, ondas: ondas.length, rumo: { ...rumo },
       amasso: { x: amasso.x, y: amasso.y }, limites: { ...limites }, raio,
     };
   },
-  // simula inclinação a partir da mesa: x>0 = borda direita para baixo, y>0 = topo para longe
-  inclinar(grausX, grausY) {
-    const ax = grausX * Math.PI / 180, ay = grausY * Math.PI / 180;
-    if (!g0) g0 = [0, 0, -1];
-    g = norm([Math.sin(ax), Math.sin(ay), -Math.cos(ax) * Math.cos(ay)]);
-  },
-  soltarSensor() { g = null; g0 = null; },
   // avança a física em passos fixos de 1/60 s (teste sem depender da taxa de quadros)
   avancar(seg) {
     for (let i = 0, n = Math.round(seg * 60); i < n; i++) passo(1 / 60, 0);
