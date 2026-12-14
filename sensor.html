@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ducky — teste do sensor</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; background: #fff; color: #111; }
+  pre { font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+  button { font: inherit; padding: 14px 18px; width: 100%; }
+</style>
+</head>
+<body>
+<!-- página temporária de diagnóstico: apagar depois de resolver a inclinação -->
+<button id="b" type="button">Toque aqui e depois incline o celular</button>
+<pre id="t"></pre>
+<script>
+const d = { orientacao: 0, absoluta: 0, movimento: 0, angulos: '-', gravidade: '-', pedido: 'não tocou', permissoes: '-', versao: '-' };
+const n = (v) => (v == null ? 'vazio' : Math.round(v));
+const ouvir = (nome, chave) => window.addEventListener(nome, (e) => { d[chave]++; d.angulos = `beta ${n(e.beta)} · gamma ${n(e.gamma)}`; });
+ouvir('deviceorientation', 'orientacao');
+ouvir('deviceorientationabsolute', 'absoluta');
+window.addEventListener('devicemotion', (e) => {
+  d.movimento++;
+  const a = e.accelerationIncludingGravity || {};
+  d.gravidade = `x ${n(a.x)} · y ${n(a.y)} · z ${n(a.z)}`;
+});
+document.getElementById('b').addEventListener('click', async () => {
+  const r = [];
+  for (const [nome, E] of [['orientação', window.DeviceOrientationEvent], ['movimento', window.DeviceMotionEvent]]) {
+    if (!E) r.push(`${nome}: não existe`);
+    else if (typeof E.requestPermission !== 'function') r.push(`${nome}: não precisa pedir`);
+    else { try { r.push(`${nome}: ${await E.requestPermission()}`); } catch (e) { r.push(`${nome}: ${e.name}`); } }
+  }
+  d.pedido = r.join(' | ');
+});
+(async () => {
+  const r = [];
+  for (const name of ['accelerometer', 'gyroscope', 'magnetometer']) {
+    try { r.push(`${name}: ${(await navigator.permissions.query({ name })).state}`); } catch { r.push(`${name}: ?`); }
+  }
+  d.permissoes = r.join(' | ');
+  try { d.versao = (await caches.keys()).join(', ') || 'sem cache'; } catch { d.versao = 'sem cache'; }
+})();
+setInterval(() => {
+  document.getElementById('t').textContent = [
+    `eventos orientação: ${d.orientacao}`, `eventos orientação absoluta: ${d.absoluta}`, `eventos movimento: ${d.movimento}`,
+    `ângulos: ${d.angulos}`, `gravidade: ${d.gravidade}`, `pedido: ${d.pedido}`, `permissões: ${d.permissoes}`,
+    `https: ${window.isSecureContext}`, `versão: ${d.versao}`, `instalado: ${matchMedia('(display-mode: standalone)').matches}`,
+    navigator.userAgent,
+  ].join('\n\n');
+}, 300);
+</script>
+</body>
+</html>
